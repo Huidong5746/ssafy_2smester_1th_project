@@ -10,9 +10,12 @@
 """
 
 import os
+import tempfile
 from dataclasses import dataclass
 
+import soundfile as sf
 from faster_whisper import WhisperModel
+from faster_whisper.audio import decode_audio
 from pyannote.audio import Pipeline as DiarizationPipeline
 
 from schema import TranscriptSegment
@@ -49,6 +52,16 @@ def run_stt(audio_path: str) -> list[RawSTTSegment]:
     return result
 
 
+def _ensure_wav(audio_path: str) -> str:
+    """pyannote의 soundfile 백엔드는 m4a 등 압축 포맷을 못 읽으므로 wav로 변환"""
+    if audio_path.lower().endswith(".wav"):
+        return audio_path
+    audio = decode_audio(audio_path, sampling_rate=16000)
+    tmp = tempfile.NamedTemporaryFile(suffix=".wav", delete=False)
+    sf.write(tmp.name, audio, 16000)
+    return tmp.name
+
+
 def run_diarization(audio_path: str):
     """pyannote로 화자분리. (speaker, start, end) 리스트 반환"""
     if not HF_TOKEN:
@@ -68,7 +81,7 @@ def run_diarization(audio_path: str):
         pipeline.to(torch.device("cuda"))
 
     print("[화자분리] 분석 시작...")
-    diarization = pipeline(audio_path)
+    diarization = pipeline(_ensure_wav(audio_path))
 
     turns = []
     for turn, _, speaker in diarization.itertracks(yield_label=True):

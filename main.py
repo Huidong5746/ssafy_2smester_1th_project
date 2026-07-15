@@ -12,13 +12,17 @@
     output/minutes.md        (최종 회의록 문서)
 """
 
+import os
 import sys
 import json
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-load_dotenv()  # .env 파일에서 HF_TOKEN, ANTHROPIC_API_KEY 로드
+load_dotenv()  # .env 파일에서 HF_TOKEN, OPENAI_API_KEY 로드
+
+# Windows에서 torch/numpy가 각자 번들한 OpenMP 런타임이 충돌해 죽는 것을 방지
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 from transcribe import transcribe_with_speakers
 from extract import extract_meeting_minutes

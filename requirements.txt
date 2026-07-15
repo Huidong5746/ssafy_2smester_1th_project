@@ -1,8 +1,13 @@
 faster-whisper==1.0.3
 pyannote.audio==3.3.1
-torch>=2.1.0
-torchaudio>=2.1.0
-anthropic>=0.40.0
+torch==2.2.2
+torchaudio==2.2.2
+numpy<2
+scipy<1.13
+huggingface_hub==0.24.6
+matplotlib
+soundfile
+openai>=1.54.0
 pydantic>=2.6.0
 jinja2>=3.1.0
 python-dotenv>=1.0.0

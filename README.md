@@ -7,7 +7,7 @@
 ```
 transcribe.py   STT(faster-whisper) + 화자분리(pyannote.audio)
 schema.py       회의록 구조화 데이터 스키마 (Pydantic)
-extract.py      전사 결과 -> LLM 구조화 추출 (Claude API, tool_use로 스키마 강제)
+extract.py      전사 결과 -> LLM 구조화 추출 (OpenAI API, Structured Outputs로 스키마 강제)
 render.py       구조화 데이터 -> MD 렌더링 (Jinja2)
 template.md.j2  회의록 양식 (여기가 "양식 통일"의 실체)
 main.py         전체 파이프라인 실행
@@ -27,13 +27,13 @@ pip install -r requirements.txt
 
 ```
 HF_TOKEN=hf_xxxxxxxxxxxx
-ANTHROPIC_API_KEY=sk-ant-xxxxxxxxxxxx
+OPENAI_API_KEY=sk-xxxxxxxxxxxx
 ```
 
 1. **HF_TOKEN**: https://huggingface.co/settings/tokens 에서 발급 (무료).
    추가로 https://huggingface.co/pyannote/speaker-diarization-3.1 페이지에서
    라이선스 동의(Agree) 버튼을 눌러야 실제로 다운로드가 됩니다.
-2. **ANTHROPIC_API_KEY**: Anthropic Console(https://console.anthropic.com)에서 발급.
+2. **OPENAI_API_KEY**: OpenAI Platform(https://platform.openai.com/api-keys)에서 발급.
 
 ## 실행
 
