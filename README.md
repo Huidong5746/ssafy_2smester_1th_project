@@ -21,6 +21,14 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
+pyannote.audio 4.0은 오디오 디코딩에 ffmpeg(shared 빌드)이 필요합니다. Windows에서는:
+
+```bash
+winget install --id Gyan.FFmpeg.Shared -e
+```
+
+(`Gyan.FFmpeg`처럼 정적 빌드만 설치하면 DLL이 없어서 pyannote가 오디오를 못 읽습니다. 반드시 `.Shared` 버전을 설치하세요.)
+
 ## 필요한 키 2개
 
 프로젝트 루트에 `.env` 파일을 만들고 아래 두 개를 채우세요.
@@ -31,7 +39,7 @@ OPENAI_API_KEY=sk-xxxxxxxxxxxx
 ```
 
 1. **HF_TOKEN**: https://huggingface.co/settings/tokens 에서 발급 (무료).
-   추가로 https://huggingface.co/pyannote/speaker-diarization-3.1 페이지에서
+   추가로 https://huggingface.co/pyannote/speaker-diarization-community-1 페이지에서
    라이선스 동의(Agree) 버튼을 눌러야 실제로 다운로드가 됩니다.
 2. **OPENAI_API_KEY**: OpenAI Platform(https://platform.openai.com/api-keys)에서 발급.
 
@@ -47,18 +55,28 @@ python main.py path/to/your_demo_audio.wav
   - `minutes.json`: LLM이 추출한 구조화 회의록 데이터
   - `minutes.md`: 최종 회의록 문서 (사람이 읽는 결과물)
 
-## GPU 서버에서 더 빠르게/정확하게 돌리고 싶다면
+## GPU로 돌리고 싶다면
 
-`.env`에 아래 항목을 추가하세요.
+기본값은 `STT_MODEL_SIZE=large-v3-turbo`, `DEVICE=cpu`, `COMPUTE_TYPE=int8`입니다.
+GPU를 쓰려면 `.env`에 아래 항목을 추가하세요.
 
 ```
 DEVICE=cuda
 COMPUTE_TYPE=float16
-STT_MODEL_SIZE=large-v3-turbo
 ```
 
-기본값(`small` 모델, CPU)은 "일단 되는지 빠르게 확인"하는 용도입니다.
-실제 정확도를 평가할 때는 `large-v3-turbo`로 바꿔서 다시 테스트해보세요.
+다만 Windows에서 `pip install -r requirements.txt`로 설치되는 `torch`는 CPU 전용 빌드이므로,
+GPU를 실제로 쓰려면 CUDA 지원 빌드로 다시 설치해야 합니다.
+
+```bash
+pip install torch==2.13.0+cu130 torchaudio==2.11.0+cu130 --index-url https://download.pytorch.org/whl/cu130
+```
+
+설치 후 아래 명령으로 GPU 인식을 확인할 수 있습니다.
+
+```bash
+python -c "import torch; print(torch.cuda.is_available())"
+```
 
 ## 다음 실험으로 넘어갈 때
 

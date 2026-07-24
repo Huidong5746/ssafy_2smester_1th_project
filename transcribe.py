@@ -2,11 +2,10 @@
 음성 파일 -> 텍스트 + 화자분리 + 타임스탬프
 
 - STT: faster-whisper (Whisper large-v3-turbo, 로컬 실행, API 키 불필요)
-- 화자분리: pyannote.audio (HuggingFace 토큰 필요, 무료)
+- 화자분리: pyannote.audio 4.0 (HuggingFace 토큰 필요, 무료)
 
-가장 빠르게 테스트하기 위해 'small' 모델을 기본값으로 둡니다.
-정확도를 높이고 싶으면 STT_MODEL_SIZE를 'large-v3-turbo'로 바꾸세요.
-(모델이 클수록 정확하지만 처음 실행 시 다운로드 시간이 늘어납니다)
+DEVICE="cpu", COMPUTE_TYPE="int8"을 기본값으로 둡니다.
+GPU가 있으면 환경변수로 DEVICE="cuda", COMPUTE_TYPE="float16"으로 바꾸세요.
 """
 
 import os
@@ -20,11 +19,11 @@ from pyannote.audio import Pipeline as DiarizationPipeline
 
 from schema import TranscriptSegment
 
-STT_MODEL_SIZE = os.environ.get("STT_MODEL_SIZE", "small")  # 빠른 테스트용 기본값
-DEVICE = os.environ.get("DEVICE", "cpu")  # GPU 서버라면 "cuda"로 변경
+STT_MODEL_SIZE = os.environ.get("STT_MODEL_SIZE", "large-v3-turbo")
+DEVICE = os.environ.get("DEVICE", "cpu")  # GPU가 있으면 "cuda"로 변경
 COMPUTE_TYPE = os.environ.get("COMPUTE_TYPE", "int8")  # GPU면 "float16" 권장
 
-# pyannote 화자분리 모델 사용을 위해 필요 (https://huggingface.co/pyannote/speaker-diarization-3.1)
+# pyannote 화자분리 모델 사용을 위해 필요 (https://huggingface.co/pyannote/speaker-diarization-community-1)
 HF_TOKEN = os.environ.get("HF_TOKEN")
 
 
@@ -67,13 +66,13 @@ def run_diarization(audio_path: str):
     if not HF_TOKEN:
         raise RuntimeError(
             "HF_TOKEN 환경변수가 없습니다. "
-            "https://huggingface.co/pyannote/speaker-diarization-3.1 에서 "
+            "https://huggingface.co/pyannote/speaker-diarization-community-1 에서 "
             "라이선스 동의 후 토큰을 발급받아 설정하세요."
         )
 
     print("[화자분리] 모델 로딩 중...")
     pipeline = DiarizationPipeline.from_pretrained(
-        "pyannote/speaker-diarization-3.1", use_auth_token=HF_TOKEN
+        "pyannote/speaker-diarization-community-1", token=HF_TOKEN
     )
     if DEVICE == "cuda":
         import torch
@@ -81,10 +80,10 @@ def run_diarization(audio_path: str):
         pipeline.to(torch.device("cuda"))
 
     print("[화자분리] 분석 시작...")
-    diarization = pipeline(_ensure_wav(audio_path))
+    output = pipeline(_ensure_wav(audio_path))
 
     turns = []
-    for turn, _, speaker in diarization.itertracks(yield_label=True):
+    for turn, speaker in output.speaker_diarization:
         turns.append((speaker, turn.start, turn.end))
     print(f"[화자분리] 완료. 총 {len(turns)}개 발화 구간, 화자 수: {len(set(t[0] for t in turns))}")
     return turns

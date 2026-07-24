@@ -25,6 +25,7 @@ load_dotenv()  # .env 파일에서 HF_TOKEN, OPENAI_API_KEY 로드
 os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
 
 from transcribe import transcribe_with_speakers
+from rag import get_structure_examples
 from extract import extract_meeting_minutes
 from render import render_markdown
 
@@ -50,11 +51,23 @@ def main(audio_path: str):
         print("경고: 전사 결과가 비어있습니다. 오디오 파일/언어 설정을 확인하세요.")
         return
 
+    # 1.5. RAG 구조 참고 예시 검색 (STT -> RAG -> LLM 추출 순서)
+    print("=" * 50)
+    print("1.5단계: RAG 구조 참고 예시 검색")
+    print("=" * 50)
+    query_text = "\n".join(seg.text for seg in transcript)
+    examples = get_structure_examples(query_text)
+    print()
+
     # 2. LLM 구조화 추출
     print("=" * 50)
     print("2단계: LLM 구조화 추출")
     print("=" * 50)
-    minutes = extract_meeting_minutes(transcript)
+    minutes = extract_meeting_minutes(
+        transcript,
+        good_example=examples["good"],
+        bad_example=examples["bad"],
+    )
 
     (OUTPUT_DIR / "minutes.json").write_text(
         minutes.model_dump_json(indent=2, exclude_none=False), encoding="utf-8"
