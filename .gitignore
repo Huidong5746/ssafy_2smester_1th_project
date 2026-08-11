@@ -1,21 +1,6 @@
-# Python
+venv/
 __pycache__/
 *.pyc
-*.pyo
-
-# Virtual environment
-venv/
-.venv/
-
-# Environment variables / secrets
 .env
-
-# Pipeline output (regenerated per run)
 output/
-runs/
-
-# Editor/OS
-.vscode/
-.idea/
 .DS_Store
-Thumbs.db
